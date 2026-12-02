@@ -14,7 +14,7 @@ async function freshStore() {
 
 describe('db and per-user state', () => {
   let store: Awaited<ReturnType<typeof freshStore>>;
-  beforeEach(async () => { store = await freshStore(); });
+  beforeEach(async () => { store = await freshStore(); }, 30000); // the first PGlite start is slow under load
 
   it('loadDb returns the fallback when nothing was saved yet', async () => {
     expect(await loadDb(store, { users: [] })).toEqual({ users: [] });
