@@ -13,7 +13,7 @@ async function freshStore() {
 
 describe('docstore', () => {
   let store: Awaited<ReturnType<typeof freshStore>>;
-  beforeEach(async () => { store = await freshStore(); });
+  beforeEach(async () => { store = await freshStore(); }, 30000); // the first PGlite start is slow under load
 
   it('returns undefined for a missing key', async () => {
     expect(await store.get('db')).toBeUndefined();
