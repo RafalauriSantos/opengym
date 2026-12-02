@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { boundPort } from './helpers.mjs';
 
 const API = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const SECRET = 'test-secret-rev-endpoint';
+const SECRET = 'test-secret-rev-endpoint-padding-0000';
 const uid = 'u_rev_1';
 const cookie = () => { const p = `${uid}:${Date.now() + 86400000}:0`; return `gymsid=${p}.${crypto.createHmac('sha256', SECRET).update(p).digest('base64url')}`; };
 
