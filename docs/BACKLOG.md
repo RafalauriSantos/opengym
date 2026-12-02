@@ -83,3 +83,13 @@ ADR-012 (escopo) e o ADR-009 (Next.js). Itens sem decisão ficam em `DECISIONS.m
 - [ ] Relógios: Zepp, Garmin, Apple Watch, Wear OS
 - [ ] Admin e convites
 - [ ] Contas em grupo (família, academia)
+
+## Fase B3 — Pendências da troca do shell (depois da fatia 1)
+
+- [ ] Portar `App.jsx` e as rotas para `next/src/app/`, tela por tela, e apagar `shell.tsx` e o import do `main.jsx` (ADR-014)
+- [ ] Política de scripts com nonce no Next, completando a CSP (ADR-018)
+- [ ] Service worker: carimbar `__BUILD__` e `__LAZY__` no build do Next e trocar o precache de `index.html` (ADR-018)
+- [ ] Rota de mídia `/exercise-media` (hoje no plugin `catalogueMedia` do Vite)
+- [ ] Umami e o restante do `index.html` que ainda não foi portado
+- [ ] Confirmar se o chunk `demoSeed` já existia na `main` (ADR-016)
+- [ ] Trocar o `(import.meta.env || {})` e o `import.meta.glob` restante quando o Vite sair (ADR-015)

@@ -1,3 +1,10 @@
+import Shell from "./shell";
+
 export default function Home() {
-  return <h1>openGym</h1>;
+  return (
+    <>
+      <div id="root" />
+      <Shell />
+    </>
+  );
 }
