@@ -16,22 +16,22 @@ ADR-012 (escopo) e o ADR-009 (Next.js). Itens sem decisão ficam em `DECISIONS.m
 
 ## Fase 0.5 — Correções da auditoria (antes de ligar `api/src/db` ao servidor)
 
-- [ ] Gravação com checagem de revisão: `put` só grava se a revisão ainda for a esperada; senão responde 409. Teste com duas gravações em paralelo (auditoria 1)
+- [x] Gravação com checagem de revisão: `put` só grava se a revisão ainda for a esperada; senão responde 409. Teste com duas gravações em paralelo (auditoria 1)
 - [ ] Desafios de passkey, códigos de pareamento e limites de tentativas saem da memória e vão para o banco, com validade (auditoria 2)
-- [ ] Segredo da sessão: recusar arquivo vazio ou com menos de 32 caracteres, ou gravar de forma atômica (auditoria 3)
-- [ ] `docker-compose.yml` sem imagens do autor original: usar `build:` ou apagar o arquivo (auditoria 4)
-- [ ] Apagar `cloudflare/`, que é do homelab do autor (auditoria 5)
+- [x] Segredo da sessão: recusar arquivo vazio ou com menos de 32 caracteres, ou gravar de forma atômica (auditoria 3)
+- [x] `docker-compose.yml` sem imagens do autor original: usar `build:` ou apagar o arquivo (auditoria 4)
+- [x] Apagar `cloudflare/`, que é do homelab do autor (auditoria 5)
 - [ ] Teste do limite de 5 MB no sincronismo e plano para treinos em tabela própria (auditoria 6)
-- [ ] `put(chave, undefined)` lança erro, com teste (auditoria 7)
-- [ ] `.dev-team/` no `.gitignore` (auditoria 8)
+- [x] `put(chave, undefined)` lança erro, com teste (auditoria 7)
+- [x] `.dev-team/` no `.gitignore` (auditoria 8)
 - [ ] Depois: `saveDb` sem indentação (auditoria 9) e `clean()` recusando ids alterados (auditoria 10)
 
 ## Fase A — Fundação (ninguém sente)
 
-- [ ] Drizzle: `drizzle.config.ts` e a primeira migração gerada para `documents`, no lugar do DDL manual
+- [x] Drizzle: `drizzle.config.ts` e a primeira migração gerada para `documents`, no lugar do DDL manual
 - [ ] Banco Neon de teste e teste de integração (pulado sem a URL)
-- [ ] Schema de contas e identidade: `tenants`, `users`, `passkey_credentials`, `auth_challenges`, `audit_log`, com `tenant_id` e FKs compostas (ADR-010)
-- [ ] `forTenant(tenantId)` e testes de isolamento entre duas contas, mais o teste que falha se uma tabela não tiver `tenant_id`
+- [x] Schema de contas e identidade: `tenants`, `users`, `passkey_credentials`, `auth_challenges`, `audit_log`, com `tenant_id` e FKs compostas (ADR-010)
+- [x] `forTenant(tenantId)` e testes de isolamento entre duas contas, mais o teste que falha se uma tabela não tiver `tenant_id`
 
 ## Fase B — Next.js no lugar do Vite (comportamento igual)
 
