@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createDocStore } from './docstore.js';
-import { loadDb, loadState, saveDb, saveState } from './state.js';
+import { loadDb, loadState, saveDb, saveState, saveStateIf } from './state.js';
 import { DOCUMENTS_DDL } from './schema.js';
 
 async function freshStore() {
@@ -48,6 +48,13 @@ describe('db and per-user state', () => {
     expect(await loadState(store, 'u2', 99)).toBe(0);
     await saveState(store, 'u3', false);
     expect(await loadState(store, 'u3', true)).toBe(false);
+  });
+
+  it('saveStateIf refuses a stale write from a device that read an older state', async () => {
+    await saveState(store, 'u1', { rev: 1 });
+    expect(await saveStateIf(store, 'u1', { rev: 1 }, { rev: 2 })).toBe(true);
+    expect(await saveStateIf(store, 'u1', { rev: 1 }, { rev: 2, late: true })).toBe(false);
+    expect(await loadState(store, 'u1', null)).toEqual({ rev: 2 });
   });
 
   it('the database record and a user state never share a key', async () => {

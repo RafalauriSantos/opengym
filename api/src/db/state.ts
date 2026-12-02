@@ -21,3 +21,9 @@ export async function loadState<T>(store: DocStore, userId: string, fallback: T)
 export function saveState(store: DocStore, userId: string, value: unknown): Promise<void> {
   return store.put(stateKey(userId), value);
 }
+
+// Writes only if the state is still what the device read (`previous`). False means the device's
+// copy is stale and nothing was written: the caller must reload and merge, never overwrite.
+export function saveStateIf(store: DocStore, userId: string, previous: unknown, value: unknown): Promise<boolean> {
+  return store.replaceIf(stateKey(userId), previous, value);
+}
