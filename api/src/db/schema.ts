@@ -1,4 +1,4 @@
-import { foreignKey, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, foreignKey, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 // Document store: one row per record (for example "db", "state:<userId>"), the value as JSONB.
 // First step of the port: it keeps the document shape the JSON files had, so the code above
@@ -23,6 +23,8 @@ export const users = pgTable('users', {
   tenantId: text('tenant_id').notNull().references(() => tenants.id),
   id: text('id').notNull(),
   displayName: text('display_name').notNull(),
+  sessionVersion: integer('session_version').notNull().default(0),
+  disabled: boolean('disabled').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, t => [primaryKey({ columns: [t.tenantId, t.id] })]);
 
