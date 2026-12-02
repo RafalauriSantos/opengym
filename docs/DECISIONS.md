@@ -250,3 +250,5 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
   - Corte único: sessões do servidor antigo não valem no Next. Os dois formatos não devem compartilhar o mesmo segredo.
   - Quem chamar `csrfOk` com `bearerAuthenticates` só deve passar `true` quando a sessão veio do Bearer e não há cookie junto.
   - Quando `Sec-Fetch-Site` e `Origin` faltam juntos (cliente que não é navegador), a requisição passa. É o mesmo comportamento do servidor antigo.
+  - Sair de todos os aparelhos é só o incremento de `sv` (`bumpSessionVersion`). Quem chamar também precisa apagar pareamentos e vínculos de dispositivo, como o servidor antigo faz ao trocar a senha, e tratar `undefined` (usuário inexistente) como falha.
+  - Pendente para o dono: desativar um usuário não incrementa `sv`, então reativar faz sessões ainda não expiradas voltarem a valer. O servidor antigo se comporta assim. Se não for desejado, o desativar deve também incrementar `sv`.

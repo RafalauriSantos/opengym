@@ -49,7 +49,7 @@ ADR-012 (escopo) e o ADR-009 (Next.js). Itens sem decisão ficam em `DECISIONS.m
 
 - [ ] Sessão, cookie assinado e CSRF em `modules/identity` (ADR-019)
   - [x] PR 1: domínio puro com testes
-  - [ ] PR 2: migração com `session_version` e `disabled` em `users`, e o adaptador `SessionStore` sobre `forTenant`
+  - [x] PR 2: migração com `session_version` e `disabled` em `users`, e o adaptador `SessionStore` sobre `forTenant`
   - [ ] PR 3: `next/src/app/api/_lib/identity.ts` e `GET /api/me`
   - [ ] PR 4: sair de todos os aparelhos (incrementa `sv`)
 - [ ] Registro e login por passkey, com desafios no banco (expirado, reutilizado e de outra conta testados)
