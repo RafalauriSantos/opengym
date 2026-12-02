@@ -40,6 +40,11 @@ ADR-012 (escopo) e o ADR-009 (Next.js). Itens sem decisão ficam em `DECISIONS.m
 - [ ] Shell do `App.jsx` e rotas portados, tela por tela, em PRs pequenos (só mover, sem reescrever)
 - [ ] Mesmo resultado nos testes de contrato contra o servidor novo
 
+## Fase B2 — Front em TypeScript (depois da Fase B, para não misturar com o port)
+
+- [ ] Converter `frontend/src` de `.js`/`.jsx` para `.ts`/`.tsx`, módulo por módulo, começando por `lib/` (ADR-003)
+- [ ] Typecheck do front no CI, com `strict` ligado nos arquivos já convertidos
+
 ## Fase C — API essencial em route handlers
 
 - [ ] Sessão, cookie assinado e CSRF em `modules/identity`
