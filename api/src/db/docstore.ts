@@ -18,6 +18,13 @@ export interface DocStore {
 // Any Drizzle Postgres database: PGlite in tests, Neon in production.
 type Db = PgDatabase<any, any, any>;
 
+// JSON null must be stored as the jsonb value 'null', not as SQL NULL (which the NOT NULL column
+// rejects), so the value is serialised here and cast explicitly. undefined has no JSON form.
+const jsonOf = (value: unknown) => {
+  if (value === undefined) throw new Error('cannot store undefined: JSON has no such value');
+  return sql`${JSON.stringify(value)}::jsonb`;
+};
+
 export function createDocStore(db: Db): DocStore {
   return {
     async get<T = unknown>(key: string) {
@@ -26,9 +33,7 @@ export function createDocStore(db: Db): DocStore {
     },
 
     async put(key, value) {
-      // JSON null must be stored as the jsonb value 'null', not as SQL NULL (which the NOT NULL
-      // column rejects), so the value is serialised here and cast explicitly.
-      const json = sql`${JSON.stringify(value)}::jsonb`;
+      const json = jsonOf(value);
       await db
         .insert(documents)
         .values({ key, value: json, updatedAt: sql`now()` })
@@ -36,7 +41,7 @@ export function createDocStore(db: Db): DocStore {
     },
 
     async replaceIf(key, previous, value) {
-      const json = sql`${JSON.stringify(value)}::jsonb`;
+      const json = jsonOf(value);
       if (previous === undefined) {
         const rows = await db
           .insert(documents)

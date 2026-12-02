@@ -48,6 +48,12 @@ describe('docstore', () => {
     expect(await store.list('100%')).toEqual(['100%:a']);
   });
 
+  it('refuses to store undefined, which JSON cannot represent', async () => {
+    await expect(store.put('x', undefined)).rejects.toThrow(/undefined/);
+    await expect(store.replaceIf('x', undefined, undefined)).rejects.toThrow(/undefined/);
+    expect(await store.get('x')).toBeUndefined();
+  });
+
   it('replaceIf writes when the stored value is the one the caller read', async () => {
     await store.put('db', { rev: 1 });
     expect(await store.replaceIf('db', { rev: 1 }, { rev: 2 })).toBe(true);
