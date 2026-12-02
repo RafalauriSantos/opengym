@@ -47,4 +47,31 @@ describe('docstore', () => {
     expect(await store.list('state_')).toEqual(['state_x']);
     expect(await store.list('100%')).toEqual(['100%:a']);
   });
+
+  it('replaceIf writes when the stored value is the one the caller read', async () => {
+    await store.put('db', { rev: 1 });
+    expect(await store.replaceIf('db', { rev: 1 }, { rev: 2 })).toBe(true);
+    expect(await store.get('db')).toEqual({ rev: 2 });
+  });
+
+  it('replaceIf refuses when the value changed after the caller read it', async () => {
+    await store.put('db', { rev: 1 });
+    await store.put('db', { rev: 2 });              // another writer got there first
+    expect(await store.replaceIf('db', { rev: 1 }, { rev: 3 })).toBe(false);
+    expect(await store.get('db')).toEqual({ rev: 2 });
+  });
+
+  it('replaceIf with no previous value writes only when the key is missing', async () => {
+    expect(await store.replaceIf('db', undefined, { rev: 1 })).toBe(true);
+    expect(await store.replaceIf('db', undefined, { rev: 9 })).toBe(false);
+    expect(await store.get('db')).toEqual({ rev: 1 });
+  });
+
+  it('of two writers who read the same value, only the first one wins', async () => {
+    await store.put('db', { rev: 1 });
+    const phone = await store.replaceIf('db', { rev: 1 }, { rev: 2, from: 'phone' });
+    const laptop = await store.replaceIf('db', { rev: 1 }, { rev: 2, from: 'laptop' });
+    expect([phone, laptop]).toEqual([true, false]);
+    expect(await store.get('db')).toEqual({ rev: 2, from: 'phone' });
+  });
 });
