@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
 import { passkeyCredentials, users } from './schema.js';
 
@@ -18,6 +18,17 @@ export function forTenant(db: Db, tenantId: string) {
     async getUser(id: string) {
       const rows = await db.select().from(users).where(and(byTenant(users), eq(users.id, id))).limit(1);
       return rows[0];
+    },
+    async getSessionState(userId: string) {
+      const rows = await db.select({ sv: users.sessionVersion, disabled: users.disabled }).from(users)
+        .where(and(byTenant(users), eq(users.id, userId))).limit(1);
+      return rows[0];
+    },
+    // Atomic increment in one statement; returns the new version, or undefined if no such user.
+    async bumpSessionVersion(userId: string) {
+      const rows = await db.update(users).set({ sessionVersion: sql`${users.sessionVersion} + 1` })
+        .where(and(byTenant(users), eq(users.id, userId))).returning({ sv: users.sessionVersion });
+      return rows[0]?.sv;
     },
     listUsers() {
       return db.select().from(users).where(byTenant(users));

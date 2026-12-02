@@ -38,6 +38,26 @@ describe('forTenant: every read and write stays inside one account', () => {
     expect((await forTenant(db, 'a').listPasskeys()).map(p => p.id)).toEqual(['c1']);
   });
 
+  it('reads session state: defaults, unknown user, and never another account\'s user', async () => {
+    expect(await forTenant(db, 'a').getSessionState('u1')).toEqual({ sv: 0, disabled: false });
+    expect(await forTenant(db, 'a').getSessionState('nope')).toBeUndefined();
+    await forTenant(db, 'a').bumpSessionVersion('u1');
+    expect(await forTenant(db, 'b').getSessionState('u1')).toEqual({ sv: 0, disabled: false });
+    await forTenant(db, 'b').addUser({ id: 'only-b', displayName: 'Bo' });
+    expect(await forTenant(db, 'a').getSessionState('only-b')).toBeUndefined();
+  });
+
+  it('bumps the session version by 1, only in its account, atomically', async () => {
+    const a = forTenant(db, 'a');
+    expect(await a.bumpSessionVersion('u1')).toBe(1);
+    expect(await a.bumpSessionVersion('u1')).toBe(2);
+    expect(await a.bumpSessionVersion('nope')).toBeUndefined();
+    expect(await forTenant(db, 'b').bumpSessionVersion('u1')).toBe(1);
+    expect(await a.getSessionState('u1')).toEqual({ sv: 2, disabled: false });
+    await Promise.all([a.bumpSessionVersion('u1'), a.bumpSessionVersion('u1')]);
+    expect((await a.getSessionState('u1'))?.sv).toBe(4);
+  });
+
   it('refuses to be built without a tenant', () => {
     expect(() => forTenant(db, '')).toThrow(/tenantId/);
   });
