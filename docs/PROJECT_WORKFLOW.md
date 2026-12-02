@@ -82,3 +82,11 @@ Pare e espere o dono confirmar antes de:
 - Gate local verde com a saída mostrada.
 - Documentação atualizada se a regra ou a decisão mudou.
 - Item marcado em `docs/BACKLOG.md`.
+
+## Tamanho do PR
+
+- Até cerca de 300 linhas de código por PR, sem contar testes, arquivos gerados (migrações do Drizzle, lockfile) e documentos.
+- Um PR faz uma coisa. Código, ADR e backlog entram em commits separados do mesmo PR, ou em PRs separados se o ADR for grande.
+- Arquivos gerados vão num commit só deles, para o revisor poder pular.
+- Se a tarefa passar do limite, quebre em fatias que se sustentam sozinhas: cada uma com teste e sem deixar o `main` quebrado.
+- Não deixe código sem uso "para depois". Se não tem chamador nem teste, fica fora do PR.
