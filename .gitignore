@@ -57,3 +57,4 @@ frontend/ios/App/WatchCore/.build/
 .wrangler/
 .taste-skill/
 .dev-team/
+.env.local
