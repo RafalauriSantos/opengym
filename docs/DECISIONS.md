@@ -182,3 +182,53 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
   do app ignoram essas linhas. Exclusão física só por ação explícita do dono, fora do app.
 - **Consequências**: Mais cuidado nas consultas, que precisam filtrar `deleted_at`. Um teste deve
   garantir que nenhuma consulta esquece esse filtro.
+
+## ADR-014: Next.js mounts the Vite app as it is, through a bridge
+
+- **Data**: 2026-12-02
+- **Status**: Aceito (fatia 1 da fase B3)
+- **Contexto**: Trocar o Vite pelo Next de uma vez é arriscado. A fatia 1 precisa provar que o Next consegue montar o app atual.
+- **Decisão**: `next/src/app/shell.tsx` importa `../../../frontend/src/main.jsx` por caminho, dentro de um `useEffect`, no navegador. Nenhum arquivo do `frontend/` foi movido ou copiado. `layout.tsx` copia o `<head>` e o `#boot` do `frontend/index.html`, como texto.
+- **Consequências**:
+  - Temporário. Sai quando as telas forem portadas para `next/src/app/` (fase B3, próximos itens), e então `shell.tsx` e o import do `main.jsx` são apagados.
+  - O `lang` do `<html>` fica `en`, como no `index.html`. `suppressHydrationWarning` cobre a troca de `lang`/`dir` pelo script inline.
+  - Dois riscos ficam documentados: o `main.jsx` monta no `#root` ao ser importado (um Fast Refresh remonta), e uma navegação de volta para `/` não reexecuta o módulo.
+
+## ADR-015: Mapa explícito de idiomas no lugar de import.meta.glob
+
+- **Data**: 2026-12-02
+- **Status**: Aceito
+- **Contexto**: O `import.meta.glob` do Vite não existe no Next. Quatro conjuntos de idiomas dependem dele.
+- **Decisão**: `frontend/src/lib/i18n-packs.js` é um mapa escrito à mão, com um `import()` por arquivo, nas mesmas chaves que o glob usava. `i18n-packs.test.js` falha se um arquivo novo não tiver linha no mapa, se sobrar uma linha sem arquivo, ou se uma chave tiver erro de digitação.
+- **Consequências**:
+  - Cada idioma novo precisa de uma linha no mapa. O teste avisa, mas não gera a linha sozinho.
+  - Quando o Vite sair, `import.meta.glob` deixa de ser necessário e o mapa pode virar imports simples ou um passo de build.
+
+## ADR-016: Variáveis do Vite (import.meta.env) definidas no Next, sem mudar o Vite
+
+- **Data**: 2026-12-02
+- **Status**: Aceito
+- **Contexto**: `frontend/src/lib/demo.js` e `mobile.js` leem `import.meta.env.VITE_DEMO` e `VITE_MOBILE` sem guarda. No Next, `import.meta.env` é indefinido e isso lança erro. Trocar a leitura por `(import.meta.env || {}).X` quebrou a substituição estática do Vite, e o trecho do demo passou a sair no build normal. A revisão de código pegou esse efeito.
+- **Decisão**: As três leituras do Vite voltam à forma original. No `next/next.config.ts`, `compiler.define` troca `import.meta.env.VITE_DEMO` e `import.meta.env.VITE_MOBILE` por `undefined`. Verificado: o build do Vite não tem mais `VITE_DEMO`, e o build do Next não tem a string.
+- **Consequências**:
+  - Se o frontend passar a ler outra variável `VITE_*` sem guarda, o Next precisa de uma nova linha em `define`. Hoje as leituras com `import.meta.env || {}` ou `?.` já são seguras.
+  - Observado, não resolvido: o chunk `demoSeed` aparece no build do Vite. Ele vem de um `import()` em `useStore.js` (`resetDemo`), que não passa pela guarda `DEMO`. Não comparei com um build da `main`, então ainda não sei se o chunk já existia antes desta fatia.
+
+## ADR-017: Alias de React e turbopack.root na raiz do repositório
+
+- **Data**: 2026-12-02
+- **Status**: Aceito (temporário)
+- **Contexto**: `frontend/` importa `api/coach/core`, fora da pasta `next/`. O Next recusa resolver arquivos fora da própria raiz. Além disso, `frontend/node_modules` tem uma cópia de React que pode duplicar hooks.
+- **Decisão**: `turbopack.root` aponta para a raiz do repositório. `resolveAlias` força `react` e `react-dom` a usarem a cópia de `next/node_modules`.
+- **Consequências**:
+  - O deploy na Vercel precisa enxergar a raiz inteira do repositório. É uma configuração a conferir quando o projeto for ligado.
+  - Os dois `package.json` pedem `^19.3.1`. Se divergirem, o alias esconde a diferença. Some quando o código for movido para `next/`.
+
+## ADR-018: Cabeçalhos de segurança parciais; CSP completo depois
+
+- **Data**: 2026-12-02
+- **Status**: Aceito (parcial)
+- **Contexto**: O app antigo tinha uma CSP em `web/Dockerfile`. O `next/` não tinha nenhuma.
+- **Decisão**: `next.config.ts` manda `Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'` e `X-Content-Type-Options: nosniff`. A política de scripts (`script-src`) fica de fora, porque o Next põe scripts inline de hidratação e exige nonce.
+- **Consequências**: Clickjacking e sniffing já estão cobertos. Falta a política de scripts com nonce, como próximo item da fase B3.
+- **Pendência**: o `next/public/sw.js` é uma cópia sem os marcadores `__BUILD__` e `__LAZY__`, e o `precache` dele busca `index.html`, que o Next não serve. A instalação falha em silêncio e o app funciona sem offline. Não bloqueia, mas precisa de um item próprio antes de o SW valer.

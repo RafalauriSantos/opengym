@@ -4,6 +4,7 @@
 // subscription hook `useLang`.
 
 import { useSyncExternalStore } from 'react'
+import { localePacks, instrPacks, exerciseNamePacks, descPacks } from './i18n-packs.js'
 import {
   LANGS, INSTR_LANGS, EXERCISE_NAME_LANGS, DATE_LOCALES, DERIVED_LOCALES, RTL_LANGS,
   getLang, dateLocale, t, tn, instrFor, exerciseNameFor, exerciseNameSearchText, getVersion,
@@ -15,12 +16,8 @@ export {
   getLang, dateLocale, t, tn, instrFor, instrTranslated, descFor, exerciseNameFor, exerciseNameSearchText, exerciseNameClass, exerciseOwnName, exerciseOwnNameClass, exerciseAsTypedClass, baseLang
 }
 
-// Vite code-splits locale, instruction and exercise-name packs via import.meta.glob. They are
+// Locale, instruction and exercise-name packs are code-split (i18n-packs.js). They are
 // lazy, so the production bundle ships English only until another language is selected.
-const localePacks = import.meta.glob('../locales/*.js')
-const instrPacks = import.meta.glob('../instr/*.js')
-const exerciseNamePacks = import.meta.glob('../exercise-names/*.js')
-const descPacks = import.meta.glob('../exercise-desc/*.js')
 
 // English steps and descriptions, plus the language's own descriptions where it has some: fetched
 // the first time any screen asks for an exercise's details (i18n-core askDetails), and again for
