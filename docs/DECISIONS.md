@@ -232,3 +232,21 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
 - **Decisão**: `next.config.ts` manda `Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'` e `X-Content-Type-Options: nosniff`. A política de scripts (`script-src`) fica de fora, porque o Next põe scripts inline de hidratação e exige nonce.
 - **Consequências**: Clickjacking e sniffing já estão cobertos. Falta a política de scripts com nonce, como próximo item da fase B3.
 - **Pendência**: o `next/public/sw.js` é uma cópia sem os marcadores `__BUILD__` e `__LAZY__`, e o `precache` dele busca `index.html`, que o Next não serve. A instalação falha em silêncio e o app funciona sem offline. Não bloqueia, mas precisa de um item próprio antes de o SW valer.
+
+## ADR-019: Sessão sem estado, assinada, com tenant, em api/src/modules/identity
+
+- **Data**: 2026-12-03
+- **Status**: Aceito (PR 1 do item "Sessão, cookie e CSRF" da fase C)
+- **Contexto**: O servidor antigo guarda a lógica de sessão em `api/server.js` e lê o segredo de um arquivo. Na Vercel não há disco, e cada requisição pode cair numa instância diferente.
+- **Decisão**:
+  - O domínio é puro e fica em `api/src/modules/identity/` (`session.ts`, `cookie.ts`, `csrf.ts`, `ports.ts`), sem importar Next nem banco. O banco entra por uma porta (`SessionStore`). O Next importa por caminho.
+  - Formato do token: `tenantId:uid:exp:sv:kind[:at]`, assinado com HMAC-SHA256. `tenantId` e `uid` vêm só do token assinado, nunca do corpo, da URL ou de header. O formato sempre traz `sv` e `kind`; token sem um deles é recusado.
+  - `tenantId`, `uid` e `kind` só aceitam `[A-Za-z0-9_-]` (e `c` ou `b` para o tipo).
+  - O segredo vem de variável de ambiente, com mínimo de 32 caracteres. Sem ele, o código falha; não gera chave.
+  - Sair de todos os aparelhos é incrementar `sv`, que ficará numa coluna de `users` (migração no PR seguinte).
+  - Cookie `__Host-gymsid`, `Secure`, `HttpOnly`, `Path=/`, sem `Domain`, `SameSite=Lax` (parâmetro). O cookie legado `gymsid` não foi portado.
+  - CSRF: `Sec-Fetch-Site` primeiro (`same-origin` e `none` passam); sem ele, `Origin` deve bater, e `Origin` vazio é recusado. O atalho do Bearer não vale nas rotas de login e passkey (`noBearerKeys`).
+- **Consequências**:
+  - Corte único: sessões do servidor antigo não valem no Next. Os dois formatos não devem compartilhar o mesmo segredo.
+  - Quem chamar `csrfOk` com `bearerAuthenticates` só deve passar `true` quando a sessão veio do Bearer e não há cookie junto.
+  - Quando `Sec-Fetch-Site` e `Origin` faltam juntos (cliente que não é navegador), a requisição passa. É o mesmo comportamento do servidor antigo.
