@@ -80,3 +80,33 @@ jobs:
 
       - name: Tests
         run: npm test
+
+  # The Next app imports code from frontend/, so both install trees are needed. Vercel does the
+  # same (installCommand in the project settings); this job catches a break before a deploy does.
+  next:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Install Next dependencies
+        run: npm ci
+        working-directory: next
+
+      - name: Test
+        run: npm test
+        working-directory: next
+
+      - name: Build
+        run: npm run build
+        working-directory: next
