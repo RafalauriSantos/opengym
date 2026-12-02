@@ -21,10 +21,13 @@ export function createDocStore(db: Db): DocStore {
     },
 
     async put(key, value) {
+      // JSON null must be stored as the jsonb value 'null', not as SQL NULL (which the NOT NULL
+      // column rejects), so the value is serialised here and cast explicitly.
+      const json = sql`${JSON.stringify(value)}::jsonb`;
       await db
         .insert(documents)
-        .values({ key, value, updatedAt: sql`now()` })
-        .onConflictDoUpdate({ target: documents.key, set: { value, updatedAt: sql`now()` } });
+        .values({ key, value: json, updatedAt: sql`now()` })
+        .onConflictDoUpdate({ target: documents.key, set: { value: json, updatedAt: sql`now()` } });
     },
 
     async delete(key) {
