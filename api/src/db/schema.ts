@@ -8,11 +8,3 @@ export const documents = pgTable('documents', {
   value: jsonb('value').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
-
-// Same DDL as the schema above, for the tests and for a fresh database until migrations exist.
-export const DOCUMENTS_DDL = `
-CREATE TABLE IF NOT EXISTS documents (
-  key text PRIMARY KEY,
-  value jsonb NOT NULL,
-  updated_at timestamptz NOT NULL DEFAULT now()
-)`;

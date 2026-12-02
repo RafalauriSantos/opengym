@@ -3,12 +3,13 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createDocStore } from './docstore.js';
 import { loadDb, loadState, saveDb, saveState, saveStateIf } from './state.js';
-import { DOCUMENTS_DDL } from './schema.js';
+import { fileURLToPath } from 'node:url';
+import { migrate } from 'drizzle-orm/pglite/migrator';
 
 async function freshStore() {
-  const pg = new PGlite();
-  await pg.exec(DOCUMENTS_DDL);
-  return createDocStore(drizzle(pg));
+  const db = drizzle(new PGlite());
+  await migrate(db, { migrationsFolder: fileURLToPath(new URL("../../drizzle", import.meta.url)) });
+  return createDocStore(db);
 }
 
 describe('db and per-user state', () => {
