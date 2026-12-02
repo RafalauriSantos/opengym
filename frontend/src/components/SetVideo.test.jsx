@@ -52,7 +52,12 @@ let media
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   useUI.setState({ sheets: [], toastMsg: '' })
-  useStore.setState({ S: { ...structuredClone(DEF), active: active(), workouts: [] }, user: null, config: null })
+  // The server's answer is not in play here: a late /api/config reply could replace the caps a test
+  // set, and then the limits silently fall back to the defaults (this made the test flaky on CI).
+  useStore.setState({
+    S: { ...structuredClone(DEF), active: active(), workouts: [] }, user: null, config: null,
+    refreshConfig: async () => useStore.getState().config,
+  })
   _setLangState('en', null, null, null)
   document.body.innerHTML = ''
   media = createMediaStore({ ...memoryBackend(), persistent: true, name: 'test' }, { objectURL: { createObjectURL: () => 'blob:t/1', revokeObjectURL() {} } })
