@@ -1,5 +1,8 @@
 # Backlog — openGym
 
+**Objetivo:** o openGym roda nativamente na Vercel, com Neon como banco de dados, em Next.js
+e TypeScript, com contas isoladas (multitenant).
+
 Um item por PR. Marque `[x]` quando o item estiver mergeado na `main`. Cada fase segue o
 ADR-012 (escopo) e o ADR-009 (Next.js). Itens sem decisão ficam em `DECISIONS.md` > Pendente.
 
@@ -10,6 +13,18 @@ ADR-012 (escopo) e o ADR-009 (Next.js). Itens sem decisão ficam em `DECISIONS.m
 - [x] Camada de documentos em Postgres, com testes (ADR-004, ADR-005)
 - [x] CI próprio e merge automático por squash (ADR-006, ADR-008)
 - [x] Documentos do projeto (`CLAUDE.md`, `DECISIONS.md`, `docs/`)
+
+## Fase 0.5 — Correções da auditoria (antes de ligar `api/src/db` ao servidor)
+
+- [ ] Gravação com checagem de revisão: `put` só grava se a revisão ainda for a esperada; senão responde 409. Teste com duas gravações em paralelo (auditoria 1)
+- [ ] Desafios de passkey, códigos de pareamento e limites de tentativas saem da memória e vão para o banco, com validade (auditoria 2)
+- [ ] Segredo da sessão: recusar arquivo vazio ou com menos de 32 caracteres, ou gravar de forma atômica (auditoria 3)
+- [ ] `docker-compose.yml` sem imagens do autor original: usar `build:` ou apagar o arquivo (auditoria 4)
+- [ ] Apagar `cloudflare/`, que é do homelab do autor (auditoria 5)
+- [ ] Teste do limite de 5 MB no sincronismo e plano para treinos em tabela própria (auditoria 6)
+- [ ] `put(chave, undefined)` lança erro, com teste (auditoria 7)
+- [ ] `.dev-team/` no `.gitignore` (auditoria 8)
+- [ ] Depois: `saveDb` sem indentação (auditoria 9) e `clean()` recusando ids alterados (auditoria 10)
 
 ## Fase A — Fundação (ninguém sente)
 
