@@ -271,3 +271,30 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
   - Há um teste de integração no Next contra o banco Neon de teste (pulado sem `DATABASE_URL_TEST`): cria conta e usuário, espera 200, incrementa a versão da sessão, espera 401 e apaga os dados.
   - Não está provado que só uma cópia do `drizzle-orm` entra no bundle. Só não achei referência à cópia de `api/node_modules` em `.next/server`.
   - Um `.js` novo em `api/src` volta a quebrar o build do Next; o CI tem o job `next` que pega isso.
+
+## ADR-021: Login por passkey para várias contas, com cadastro fechado
+
+- **Data**: 2026-12-03
+- **Status**: Aceito (implementação em PRs: migração, desafios, login, cadastro, segundo passkey)
+- **Contexto**: O dono quer a base pronta para várias pessoas. Hoje só ele pode criar conta, e o
+  site é público.
+- **Decisão**:
+  - Cada cadastro cria seu próprio tenant, usuário e passkey, com ids aleatórios, num único
+    comando SQL (o driver `neon-http` não tem transação).
+  - No login a conta é descoberta pela credencial, então o id da credencial é único no banco todo.
+    Essa consulta por id é a única leitura sem tenant, exceção ao ADR-010.
+  - `auth_challenges` passa a ser tabela global: no login e no cadastro ainda não há conta. Ganha
+    `kind` (um desafio de uma cerimônia não conclui outra) e vale 5 minutos, uma vez só
+    (`DELETE ... RETURNING`).
+  - Cadastro só com o código da env `SIGNUP_CODE` (32 a 40 caracteres), conferido nas duas etapas
+    com comparação em tempo constante. Sem a env, 403.
+  - `RP_ID` e `ORIGIN` vêm do ambiente, sem valor padrão. O `SIGNUP_CODE` de produção só é criado
+    depois de escolhido o endereço final, porque o passkey fica preso a ele.
+  - `userVerification: required` (biometria ou PIN): o passkey é o único fator.
+  - Sem contador de tentativas no banco: código e assinaturas não são adivinháveis.
+- **Consequências**:
+  - Perder um passkey e removê-lo é manual até haver a tela (backlog).
+  - A inundação das rotas `*/options` só é limitada pela limpeza de desafios vencidos; uma regra no
+    firewall da Vercel fica pendente.
+  - O ADR-020 cita um apelido do `drizzle-orm` no Turbopack que o PR #29 removeu: o Next e a API
+    usam cada um a sua cópia.

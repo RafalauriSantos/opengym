@@ -30,6 +30,12 @@ fica na seção "Pendente".
 - Só passkey (WebAuthn) no primeiro lançamento. Senha, e-mail e login externo ficam para depois
   (ADR-012).
 
+- Várias pessoas desde a base: cada cadastro cria a própria conta, isolada das outras.
+- O cadastro fica fechado por um código até a recuperação com Google existir. Até lá, só o dono
+  cria conta, e a reserva dele é um segundo passkey em outro aparelho.
+- Recuperação: a pessoa logada vincula o Google; quem perde o passkey entra pelo Google e cadastra
+  outro. O vínculo é opcional, mas o app avisa com clareza que sem ele (e sem um segundo passkey)
+  não há como recuperar a conta. Sem códigos de recuperação (decisão de 2026-12-03).
 - Desativar uma conta invalida todas as sessões dela. Reativar não as traz de volta: é preciso entrar de novo em cada aparelho (ADR-019).
 
 ## 4. Escopo do primeiro lançamento
