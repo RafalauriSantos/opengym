@@ -20,5 +20,4 @@ export default [
   warnIn('@typescript-eslint/no-explicit-any', 'src/db/{docstore,tenant}.ts', 'src/db/tenancy.test.ts'),
   warnIn('no-misleading-character-class', 'coach/core/glyphs.js'),
   warnIn('no-regex-spaces', 'test/k8s-web-port.test.js'),
-  warnIn('no-undef', 'test/soft-passkey.mjs'), // unused mintSession reads an undeclared SECRET
 ]
