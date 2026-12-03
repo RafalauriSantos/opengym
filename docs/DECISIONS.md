@@ -101,7 +101,9 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
   há deploy automático, então o risco do merge é baixo. Isso muda quando houver deploy.
 - **Decisão**: Na `main` vale uma regra (ruleset `main protection`) que exige: PR para entrar,
   só squash, os checks `api`, `web`, `next`, `schema`, `secrets`, `audit (api)`, `audit (frontend)`, `audit (next)`, `lint (api)`, `lint (frontend)` e `lint (next)` verdes e a branch atualizada. Auto-merge está ligado no
-  repositório, e o PR é marcado com `gh pr merge --auto --squash`. Branches são apagadas depois do
+  repositório, e quem abre o PR o marca com `gh pr merge --auto --squash` usando o próprio login. Um
+  workflow não faz isso: merge feito com o `GITHUB_TOKEN` não dispara o CI de `push` na `main`
+  (corrigido em 2026-12-03, quando o `automerge.yml` foi removido). Branches são apagadas depois do
   merge. Sem aprovação de review, porque o projeto tem um dono só.
 - **Consequências**:
   - *Positivo*: o caminho é um PR e um CI verde, sem passo manual.
