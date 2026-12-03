@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:fatigue-probe": "node scripts/fatigue-monotonic-probe.mjs",
     "pdf:check": "node scripts/pdf/render-samples.mjs --out pdf-samples --langs en,de,ar --paper A4,Letter --check",
-    "check:native-localizations": "node scripts/check-native-localizations.mjs"
+    "check:native-localizations": "node scripts/check-native-localizations.mjs",
+    "lint": "eslint ."
   },
   "license": "AGPL-3.0-or-later",
   "dependencies": {
@@ -36,9 +37,13 @@
     "@capacitor/android": "^8.5.3",
     "@capacitor/cli": "^8.5.3",
     "@capacitor/ios": "^8.5.3",
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "fast-check": "^4.10.2",
+    "globals": "^17.15.0",
     "happy-dom": "^20.14.6",
     "linkedom": "^0.18.13",
     "vite": "^8.3.4",
