@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { forTenant } from './tenant';
+import { findTenantByPasskeyId, forTenant } from './tenant';
 import { tenants } from './schema';
 
 async function twoTenants() {
@@ -66,6 +66,18 @@ describe('forTenant: every read and write stays inside one account', () => {
     expect(await a.getSessionState('u1')).toEqual({ sv: 1, disabled: false });
     expect(await a.setDisabled('nope', true)).toBeUndefined();
     expect(await forTenant(db, 'b').getSessionState('u1')).toEqual({ sv: 0, disabled: false });
+  });
+
+  it('records a passkey use only in its own account', async () => {
+    await forTenant(db, 'b').touchPasskey('c1', 9);
+    expect(await forTenant(db, 'a').getPasskey('c1')).toMatchObject({ counter: 0, lastUsedAt: null });
+    await forTenant(db, 'a').touchPasskey('c1', 9);
+    expect(await forTenant(db, 'a').getPasskey('c1')).toMatchObject({ counter: 9, lastUsedAt: expect.any(Date) });
+  });
+
+  it('finds the account of a credential, and nothing else (ADR-021)', async () => {
+    expect(await findTenantByPasskeyId(db, 'c1')).toBe('a');
+    expect(await findTenantByPasskeyId(db, 'nope')).toBeUndefined();
   });
 
   it('refuses to be built without a tenant', () => {
