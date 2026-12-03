@@ -30,6 +30,14 @@ export function forTenant(db: Db, tenantId: string) {
         .where(and(byTenant(users), eq(users.id, userId))).returning({ sv: users.sessionVersion });
       return rows[0]?.sv;
     },
+    // Disabling also bumps sv in the same statement, so enabling again does not revive old sessions
+    // (DECISIONS.md). Returns the current sv, or undefined if no such user.
+    async setDisabled(userId: string, disabled: boolean) {
+      const rows = await db.update(users)
+        .set(disabled ? { disabled, sessionVersion: sql`${users.sessionVersion} + 1` } : { disabled })
+        .where(and(byTenant(users), eq(users.id, userId))).returning({ sv: users.sessionVersion });
+      return rows[0]?.sv;
+    },
     listUsers() {
       return db.select().from(users).where(byTenant(users));
     },

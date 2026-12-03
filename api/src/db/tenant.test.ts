@@ -58,6 +58,16 @@ describe('forTenant: every read and write stays inside one account', () => {
     expect((await a.getSessionState('u1'))?.sv).toBe(4);
   });
 
+  it('disabling a user bumps sv in the same write; enabling again keeps the new sv (ADR-019)', async () => {
+    const a = forTenant(db, 'a');
+    expect(await a.setDisabled('u1', true)).toBe(1);
+    expect(await a.getSessionState('u1')).toEqual({ sv: 1, disabled: true });
+    expect(await a.setDisabled('u1', false)).toBe(1);
+    expect(await a.getSessionState('u1')).toEqual({ sv: 1, disabled: false });
+    expect(await a.setDisabled('nope', true)).toBeUndefined();
+    expect(await forTenant(db, 'b').getSessionState('u1')).toEqual({ sv: 0, disabled: false });
+  });
+
   it('refuses to be built without a tenant', () => {
     expect(() => forTenant(db, '')).toThrow(/tenantId/);
   });

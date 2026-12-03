@@ -51,7 +51,7 @@ ADR-012 (escopo) e o ADR-009 (Next.js). Itens sem decisão ficam em `DECISIONS.m
   - [x] PR 1: domínio puro com testes
   - [x] PR 2: migração com `session_version` e `disabled` em `users`, e o adaptador `SessionStore` sobre `forTenant`
   - [x] PR 3: `next/src/app/api/_lib/identity.ts` e `GET /api/me` (ADR-020)
-  - [ ] PR 4: sair de todos os aparelhos (incrementa `sv`) e desativar usuário (também incrementa `sv`, ADR-019)
+  - [x] PR 4: sair de todos os aparelhos (`bumpSessionVersion`) e desativar usuário (`setDisabled` incrementa `sv`, ADR-019). Apagar pareamentos e vínculos de aparelho entra junto com essas tabelas.
 - [ ] Registro e login por passkey, com desafios no banco (expirado, reutilizado e de outra conta testados)
 - [ ] Pareamento de dispositivo, com códigos no banco e uso único
 - [ ] Sincronização: `GET /api/data`, `GET /api/data/rev`, `PUT /api/data` sobre `sync_documents` (ADR-011), com teste de conflito e de isolamento entre contas
