@@ -30,6 +30,8 @@ fica na seção "Pendente".
 - Só passkey (WebAuthn) no primeiro lançamento. Senha, e-mail e login externo ficam para depois
   (ADR-012).
 
+- Desativar uma conta invalida todas as sessões dela. Reativar não as traz de volta: é preciso entrar de novo em cada aparelho (ADR-019).
+
 ## 4. Escopo do primeiro lançamento
 
 - Entra: login por passkey, perfil, rotinas, sessões, progresso e sincronização.
