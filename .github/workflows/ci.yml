@@ -99,6 +99,10 @@ jobs:
         run: npm ci
         working-directory: frontend
 
+      - name: Install API dependencies
+        run: npm ci
+        working-directory: api
+
       - name: Install Next dependencies
         run: npm ci
         working-directory: next
