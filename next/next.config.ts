@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     resolveAlias: {
       react: path.join(__dirname, "node_modules/react"),
       "react-dom": path.join(__dirname, "node_modules/react-dom"),
+      // api/src and the Neon driver must share this one copy.
+      "drizzle-orm": "./node_modules/drizzle-orm",
     },
   },
   compiler: { define: {
