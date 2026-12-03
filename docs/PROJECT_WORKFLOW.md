@@ -41,6 +41,7 @@ Windows) podem continuar vermelhas. Até serem resolvidas, registre no PR quais 
 ## Merge
 
 - Merge automático por squash (ADR-008): o GitHub faz o merge quando os checks obrigatórios (`api`, `web`, `next`, `schema`, `secrets`, `audit (api)`, `audit (frontend)`, `audit (next)`, `lint (api)`, `lint (frontend)` e `lint (next)`) ficam verdes e a branch está atualizada com a `main`.
+- Ao abrir o PR, ligue o merge automático com o seu login: `gh pr merge <n> --auto --squash`.
 - O título do PR vira a mensagem do commit de squash. Escreva o título em Conventional Commits.
 - Sem aprovação de review (projeto de um só dono). Quem abre o PR é o dono que pediu.
 - Não faça merge manual de PR com CI verde.
@@ -49,8 +50,8 @@ Windows) podem continuar vermelhas. Até serem resolvidas, registre no PR quais 
 
 ## Deploy
 
-Ainda não existe deploy de produção. Quando existir (projeto na Vercel), um merge na `main` só
-publica depois de aprovação, e um guia de rollback é criado nesse momento.
+A Vercel publica a produção a cada merge na `main`. Falta fazê-la esperar o CI da `main`
+(Deployment Checks) e escrever o guia de rollback.
 
 ## Migrações de banco (quando existirem)
 
