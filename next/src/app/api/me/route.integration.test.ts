@@ -27,13 +27,14 @@ describe.skipIf(!url)("GET /api/me against Neon", () => {
       const cookie = makeSession(SECRET, { tenantId, uid, sv: 0, kind: "c", ttlMs: 60_000 });
       const req = new Request("http://x/api/me", { headers: { cookie: `gymsid=${cookie}` } });
       const store = createSessionStore(db as never);
+      const findUser = (tenant: string, id: string) => forTenant(db as never, tenant).getUser(id);
 
-      const ok = await me(req, { store });
+      const ok = await me(req, { store, findUser });
       expect(ok.status).toBe(200);
-      expect(await ok.json()).toEqual({ user: { id: uid, tenantId } });
+      expect(await ok.json()).toEqual({ user: { id: uid, tenantId, name: "Me Test" } });
 
       await t.bumpSessionVersion(uid);
-      expect((await me(req, { store })).status).toBe(401);
+      expect((await me(req, { store, findUser })).status).toBe(401);
     } finally {
       await sql.query("delete from users where tenant_id = $1", [tenantId]);
       await sql.query("delete from tenants where id = $1", [tenantId]);
