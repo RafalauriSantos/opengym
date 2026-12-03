@@ -32,8 +32,8 @@ Mostre a saída real. Se um passo falhar, corrija e rode o gate de novo. Não pu
 
 ## Gate remoto (GitHub Actions)
 
-`.github/workflows/ci.yml` roda em todo PR e em todo push para `main`. Jobs `api` e `web`, como no
-gate local. Um PR só é considerado pronto com os dois verdes.
+`.github/workflows/ci.yml` roda em todo PR e em todo push para `main`. Jobs `api`, `web`, `next`, `schema`, `audit` e `secrets`; `api` e `web` repetem o
+gate local. Um PR só é considerado pronto com todos verdes.
 
 Falhas que já existiam no upstream (17 na suíte JavaScript da API e 24 nos testes do front, no
 Windows) podem continuar vermelhas. Até serem resolvidas, registre no PR quais falhas são antigas.

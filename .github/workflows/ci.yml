@@ -1,12 +1,15 @@
-# Private fork CI. Runs on every pull request and on pushes to main.
-# Not published upstream: this file lives only in the private repository.
+# CI for openGym. Runs on every pull request and on pushes to main.
 #
 # Jobs:
-#   api  - TypeScript typecheck, the TS tests (Vitest), and the JavaScript suite (node --test).
-#   web  - production build of the frontend, and its Vitest suite.
+#   api     - TypeScript typecheck, the TS tests (Vitest), and the JavaScript suite (node --test).
+#   web     - production build of the frontend, and its Vitest suite.
+#   next    - tests and production build of the Next app (the Vercel target).
+#   schema  - fails when api/src/db/schema.ts has changes with no generated migration.
+#   audit   - npm audit (high and above, production dependencies) in api, frontend and next.
+#   secrets - gitleaks scan of the full git history.
 #
-# Action versions are pinned to the same SHAs the upstream repository uses, so a new release of
-# an action cannot change this workflow without a commit here.
+# Action versions are pinned to full commit SHAs, so a new release of an action cannot change
+# this workflow without a commit here.
 name: CI
 
 on:
@@ -114,3 +117,74 @@ jobs:
       - name: Build
         run: npm run build
         working-directory: next
+
+  # Fails if schema.ts changed without a committed migration: generate must produce no files.
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - run: npm ci
+
+      - name: Generate migrations
+        run: npx drizzle-kit generate
+
+      - name: Fail on schema drift
+        run: |
+          git status --porcelain drizzle
+          test -z "$(git status --porcelain drizzle)"
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [api, frontend, next]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Audit ${{ matrix.dir }}
+        run: npm audit --audit-level=high --omit=dev
+        working-directory: ${{ matrix.dir }}
+
+  # gitleaks-action is not used: it needs a license key for organization repos. The release binary
+  # is pinned by version and verified against its published SHA-256.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+
+      - name: Scan history
+        run: ./gitleaks git --redact --no-banner --verbose

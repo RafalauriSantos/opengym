@@ -1,0 +1,13 @@
+# Reviewed false positives (CI job "secrets"): test fixtures and storage key names, not credentials.
+# Anything new outside these files still fails the job.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "reviewed fixtures and docs placeholders"
+paths = [
+  '''api/test/coach-failure\.test\.js''',
+  '''frontend/src/lib/push\.test\.js''',
+  '''frontend/src/lib/sister-nutrition\.js''',
+  '''docs/SELF_HOSTING\.md''',
+]
