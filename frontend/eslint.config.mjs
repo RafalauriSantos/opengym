@@ -9,8 +9,6 @@ export default [
   {
     ignores: [
       'node_modules', 'dist', 'coverage', 'android', 'ios', 'garmin', 'pdf-samples',
-      // Declares todayISO twice, a parse error that no rule setting can downgrade.
-      'src/lib/coach-local.test.js',
     ],
   },
   js.configs.recommended,
@@ -36,7 +34,6 @@ export default [
     'scripts/pdf/render-samples.mjs', 'src/components/{PhotoCamera,ShareWorkout}.jsx',
     'src/lib/coach.js', 'src/views/CoachSetup.jsx', 'src/views/Stats.recovery.test.jsx'),
   warnIn('no-irregular-whitespace', 'src/lib/{import-apps,import-csv}.js', 'src/lib/{bands-csv,tempo-io}.test.js'),
-  warnIn('no-dupe-keys', 'src/lib/sister-nutrition.js', 'src/store/useStore.js', 'src/views/Workout.test.jsx'),
   warnIn('no-empty', 'public/sw.js'),
   warnIn('no-extra-boolean-cast', 'src/lib/coach-adapt.js'),
   warnIn('no-regex-spaces', 'src/views/settings-pages.test.jsx'),

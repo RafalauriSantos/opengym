@@ -116,7 +116,7 @@ export function loadLink() {
   try {
     const v = JSON.parse(store()?.getItem(NUTRITION_KEY) || 'null')
     if (!isObj(v) || !cleanUrl(v.url)) return null
-    return { show: { report: true, story: true, home: true }, days: {}, fasting: null, at: 0, error: null, ...v, show: { report: true, story: true, home: true, ...(isObj(v.show) ? v.show : {}) }, days: isObj(v.days) ? v.days : {} }
+    return { fasting: null, at: 0, error: null, ...v, show: { report: true, story: true, home: true, ...(isObj(v.show) ? v.show : {}) }, days: isObj(v.days) ? v.days : {} }
   } catch { return null }
 }
 
