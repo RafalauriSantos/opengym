@@ -75,6 +75,13 @@ describe('forTenant: every read and write stays inside one account', () => {
     expect(await forTenant(db, 'a').getPasskey('c1')).toMatchObject({ counter: 9, lastUsedAt: expect.any(Date) });
   });
 
+  it('never moves a passkey counter backwards', async () => {
+    const a = forTenant(db, 'a');
+    await a.touchPasskey('c1', 9);
+    await a.touchPasskey('c1', 4);
+    expect((await a.getPasskey('c1'))?.counter).toBe(9);
+  });
+
   it('finds the account of a credential, and nothing else (ADR-021)', async () => {
     expect(await findTenantByPasskeyId(db, 'c1')).toBe('a');
     expect(await findTenantByPasskeyId(db, 'nope')).toBeUndefined();

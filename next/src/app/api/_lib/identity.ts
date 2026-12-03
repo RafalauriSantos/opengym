@@ -15,9 +15,10 @@ export const database = () => drizzle(neon(process.env.DATABASE_URL ?? "")) as n
 export const secureCookie = () => process.env.NODE_ENV === "production";
 
 // Name and a truncated message only. Drizzle appends the query parameters to its message, so they are cut.
+// A database URL carries the password: redacted before truncating, so a cut cannot leave half of it.
 export function logFailure(route: string, e: unknown) {
   const err = e instanceof Error ? e : new Error(String(e));
-  console.error(`${route} failed:`, err.name + ": " + err.message.split("params:")[0]!.slice(0, 200));
+  console.error(`${route} failed:`, err.name + ": " + err.message.split("params:")[0]!.replace(/postgres(ql)?:\/\/\S+/gi, "[database url]").slice(0, 200));
 }
 
 // Errors (missing secret, store down) propagate on purpose: they must never read as "signed out".

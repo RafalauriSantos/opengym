@@ -58,7 +58,7 @@ export function forTenant(db: Db, tenantId: string) {
       return rows[0];
     },
     async touchPasskey(id: string, counter: number) {
-      await db.update(passkeyCredentials).set({ counter, lastUsedAt: new Date() })
+      await db.update(passkeyCredentials).set({ counter: sql`greatest(${passkeyCredentials.counter}, ${counter})`, lastUsedAt: new Date() })
         .where(and(byTenant(passkeyCredentials), eq(passkeyCredentials.id, id)));
     },
     listPasskeys() {

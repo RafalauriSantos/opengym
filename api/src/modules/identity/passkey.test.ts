@@ -78,8 +78,9 @@ describe('passkey login', () => {
     expect(await passkey()).toMatchObject({ counter: 7, lastUsedAt: expect.any(Date) });
   });
 
-  const generic = { ok: false, status: 400, error: 'verification failed' };
-  const mismatch = { ok: false, status: 400, error: 'verification failed', code: 'origin-mismatch' };
+  const failure = { reason: 'verify-failed', tenantId: 'b' };
+  const generic = { ok: false, status: 400, error: 'verification failed', failure };
+  const mismatch = { ok: false, status: 400, error: 'verification failed', code: 'origin-mismatch', failure };
 
   it('refuses another origin or RP ID with the origin-mismatch code', async () => {
     expect(await attempt({ origin: 'https://evil.test' })).toEqual(mismatch);
@@ -99,7 +100,7 @@ describe('passkey login', () => {
 
   it('refuses a counter that goes backwards', async () => {
     expect(await attempt({ counter: 5 })).toMatchObject({ ok: true });
-    expect(await attempt({ counter: 5 })).toEqual(generic);
+    expect(await attempt({ counter: 5 })).toEqual({ ...generic, failure: { reason: 'counter-regression', tenantId: 'b' } });
   });
 
   it('refuses an unknown credential', async () => {

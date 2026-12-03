@@ -43,7 +43,8 @@ export const loginVerify = (request: Request) =>
     const db = database();
     const result = await passkeys.verifyLogin({ db, challenges: createChallengeStore(db), ...config }, body);
     if (!result.ok) {
-      const { status, error, code } = result;
+      const { status, error, code, failure } = result;
+      if (failure) console.warn(`POST /api/login/verify refused: ${failure.reason} tenant=${failure.tenantId}`);
       return reply({ error, code, ...(code === "origin-mismatch" ? { expected: config.origin } : {}) }, status);
     }
     const { tenantId, id, name, sv } = result.user;

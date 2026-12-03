@@ -74,6 +74,12 @@ it("logs name and truncated message, never the cookie or the secret", async () =
   expect(text).not.toContain(SECRET);
   expect(text).not.toContain(cookie);
 });
+it("never logs a database URL", async () => {
+  const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+  const leaky = { find: async () => { throw new Error("cannot reach postgresql://u:hunter2@db/x"); } };
+  await me(req(mk()), { store: leaky, findUser });
+  expect(JSON.stringify(spy.mock.calls)).not.toContain("hunter2");
+});
 it("route is force-dynamic", async () => {
   expect((await import("./route")).dynamic).toBe("force-dynamic");
 });

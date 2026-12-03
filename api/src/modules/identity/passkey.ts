@@ -6,14 +6,16 @@ import type { ChallengeStore } from './ports';
 type Deps = { db: Parameters<typeof forTenant>[0]; challenges: ChallengeStore; rpId: string; origin: string };
 export type LoginResult =
   | { ok: true; user: { tenantId: string; id: string; name: string; sv: number } }
-  | { ok: false; status: number; error: string; code?: string };
+  // `failure` is for the server log only, never the response.
+  | { ok: false; status: number; error: string; code?: string; failure?: Failure };
+type Failure = { reason: 'verify-failed' | 'counter-regression'; tenantId: string };
 
 // Both ids are base64url. Anything else never reaches the database.
 const B64URL = /^[A-Za-z0-9_-]+$/;
 const isId = (v: unknown): v is string => typeof v === 'string' && B64URL.test(v);
 
-const refuse = (status: number, error: string, code?: string): LoginResult =>
-  ({ ok: false, status, error, ...(code ? { code } : {}) });
+const refuse = (status: number, error: string, code?: string, failure?: Failure): LoginResult =>
+  ({ ok: false, status, error, ...(code ? { code } : {}), ...(failure ? { failure } : {}) });
 const unknown = () => refuse(404, 'unknown passkey, create a profile first', 'unknown-credential');
 
 // No allowCredentials: the passkey says who is signing in (ADR-021).
@@ -47,11 +49,13 @@ export async function verifyLogin({ db, challenges, rpId, origin }: Deps, body: 
       requireUserVerification: true,
       credential: { id, publicKey: new Uint8Array(Buffer.from(passkey.publicKey, 'base64url')), counter: passkey.counter },
     });
-    if (!verified) return refuse(400, 'verification failed');
+    if (!verified) return refuse(400, 'verification failed', undefined, { reason: 'verify-failed', tenantId });
     counter = authenticationInfo.newCounter;
   } catch (e) {
     // The library's message quotes the request, so it is neither returned nor logged.
-    return refuse(400, 'verification failed', isMisconfigured(e) ? 'origin-mismatch' : undefined);
+    // The library checks the counter before the signature, so this reason does not prove who sent it.
+    const reason = e instanceof Error && /^Response counter value/.test(e.message) ? 'counter-regression' : 'verify-failed';
+    return refuse(400, 'verification failed', isMisconfigured(e) ? 'origin-mismatch' : undefined, { reason, tenantId });
   }
 
   // Checked after the signature: only whoever holds the key learns that the account is disabled.

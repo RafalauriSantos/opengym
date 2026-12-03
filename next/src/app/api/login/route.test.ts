@@ -94,6 +94,29 @@ describe("POST /api/login/verify", () => {
     expect(JSON.stringify(spy.mock.calls)).not.toContain("secret-cid");
   });
 
+  it("never logs a database URL", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    // The second URL straddles the 200 character cut: it must be redacted before cutting.
+    for (const message of ["bad postgres://u:hunter2@db/x now", "y".repeat(185) + " postgresql://u:hunter2@db/x"]) {
+      vi.mocked(domain.verifyLogin).mockRejectedValue(new Error(message));
+      await loginVerify(post());
+    }
+    const logged = JSON.stringify(spy.mock.calls);
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(logged).not.toContain("hunter2");
+    expect(logged).not.toContain("postgres");
+    expect(logged).toContain("bad [database url] now");
+  });
+
+  it("logs a failed verification as a fixed code and the tenant, and does not answer them", async () => {
+    const spy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const failure = { reason: "counter-regression", tenantId: "t1" } as const;
+    vi.mocked(domain.verifyLogin).mockResolvedValue({ ok: false, status: 400, error: "verification failed", failure });
+    const res = await loginVerify(post());
+    expect(await res.json()).toEqual({ error: "verification failed" });
+    expect(spy.mock.calls).toEqual([["POST /api/login/verify refused: counter-regression tenant=t1"]]);
+  });
+
   it("answers 400 without logging when the client drops the body", async () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const broken = new ReadableStream({ pull: (c) => c.error(new Error("aborted")) });
@@ -163,12 +186,18 @@ describe("every POST route", () => {
     expect(domain.loginOptions).not.toHaveBeenCalled();
   });
 
-  it.each(Object.entries(routes))("%s reads the passkey config only when called", async (_, handler) => {
+  const missing = ["RP_ID", "ORIGIN"].flatMap((name) => Object.keys(routes).map((route) => [route, name] as const));
+
+  it.each(missing)("%s without %s: 500, and neither the domain nor the database is called", async (route, name) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.stubEnv("RP_ID", "");
-    const res = await handler(post());
+    vi.stubEnv(name, "");
+    const find = vi.fn();
+    const bump = vi.fn();
+    const handler = routes[route as keyof typeof routes] as typeof logoutAll;
+    const res = await handler(post("{}", { cookie: "gymsid=x" }), { store: { find }, bump });
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: "server error" });
+    for (const fn of [domain.loginOptions, domain.verifyLogin, find, bump]) expect(fn).not.toHaveBeenCalled();
   });
 
   it("is exported as POST by its route file", async () => {
