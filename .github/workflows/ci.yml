@@ -119,6 +119,11 @@ jobs:
         run: npm run build
         working-directory: next
 
+      # Starts the built app and calls it: a build can pass and the app still fail at runtime.
+      - name: Smoke test
+        run: bash smoke.sh
+        working-directory: next
+
   # Fails if schema.ts changed without a committed migration: generate must produce no files.
   schema:
     runs-on: ubuntu-latest
