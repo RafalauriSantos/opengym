@@ -53,6 +53,10 @@ ADR-012 (escopo) e o ADR-009 (Next.js). Itens sem decisão ficam em `DECISIONS.m
   - [x] PR 3: `next/src/app/api/_lib/identity.ts` e `GET /api/me` (ADR-020)
   - [x] PR 4: sair de todos os aparelhos (`bumpSessionVersion`) e desativar usuário (`setDisabled` incrementa `sv`, ADR-019). Apagar pareamentos e vínculos de aparelho entra junto com essas tabelas.
 - [ ] Registro e login por passkey, com desafios no banco (expirado, reutilizado e de outra conta testados)
+  - [x] Desafios no banco (uso único, expirado), leitura de `RP_ID`/`ORIGIN` e guard das rotas de passkey (ADR-021)
+  - [ ] Antes de ligar as rotas: regra de limite no firewall da Vercel para `*/options` (qualquer um grava desafios)
+  - [ ] No segundo passkey: o desafio `add` confere conta, usuário e versão da sessão, com teste de outra conta e de "sair de todos" no meio
+  - [ ] Índice em `auth_challenges.expires_at` (migração própria)
 - [ ] Pareamento de dispositivo, com códigos no banco e uso único
 - [ ] Sincronização: `GET /api/data`, `GET /api/data/rev`, `PUT /api/data` sobre `sync_documents` (ADR-011), com teste de conflito e de isolamento entre contas
 - [ ] Dual-run: gravar nos dois lugares e comparar
