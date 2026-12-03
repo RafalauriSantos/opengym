@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { SessionStore } from './ports.js';
+import type { SessionStore } from './ports';
 
 // Payload `tenantId:uid:exp:sv:kind[:at]`. kind: 'c' cookie, 'b' bearer. at: sign-in time, base 36.
 export type SessionKind = 'c' | 'b';

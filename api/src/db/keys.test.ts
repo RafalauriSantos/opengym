@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dbKey, stateKey } from './keys.js';
+import { dbKey, stateKey } from './keys';
 
 describe('storage keys', () => {
   it('uses one key for the main database record', () => {

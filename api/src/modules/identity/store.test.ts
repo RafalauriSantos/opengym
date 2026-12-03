@@ -4,10 +4,10 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { forTenant } from '../../db/tenant.js';
-import { tenants, users } from '../../db/schema.js';
-import { makeSession, parseSession } from './session.js';
-import { createSessionStore } from './store.js';
+import { forTenant } from '../../db/tenant';
+import { tenants, users } from '../../db/schema';
+import { makeSession, parseSession } from './session';
+import { createSessionStore } from './store';
 
 const SECRET = 'x'.repeat(32);
 const sign = (tenantId: string, uid: string, sv = 0) =>

@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/neon-http';
 import { migrate } from 'drizzle-orm/neon-http/migrator';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { createDocStore } from './docstore.js';
+import { createDocStore } from './docstore';
 
 // Runs against the Neon test database only. The connection string lives in api/.env.local as
 // DATABASE_URL_TEST, which is never committed. Without it the suite is skipped, so CI still passes.

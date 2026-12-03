@@ -1,6 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
-import { passkeyCredentials, users } from './schema.js';
+import { passkeyCredentials, users } from './schema';
 
 // Any Drizzle Postgres database: PGlite in tests, Neon in production.
 type Db = PgDatabase<any, any, any>;

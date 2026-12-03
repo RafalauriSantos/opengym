@@ -3,8 +3,8 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { forTenant } from './tenant.js';
-import { tenants } from './schema.js';
+import { forTenant } from './tenant';
+import { tenants } from './schema';
 
 async function twoTenants() {
   const db = drizzle(new PGlite());

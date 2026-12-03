@@ -4,8 +4,8 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import * as schema from './schema.js';
-import { passkeyCredentials, tenants, users } from './schema.js';
+import * as schema from './schema';
+import { passkeyCredentials, tenants, users } from './schema';
 
 async function migratedDb() {
   const db = drizzle(new PGlite());

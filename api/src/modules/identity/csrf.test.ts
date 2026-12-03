@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csrfOk } from './csrf.js';
+import { csrfOk } from './csrf';
 
 const ORIGIN = 'https://gym.example.com';
 

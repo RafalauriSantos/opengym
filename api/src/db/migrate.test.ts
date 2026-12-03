@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { createDocStore } from './docstore.js';
+import { createDocStore } from './docstore';
 
 // The schema comes from the generated migrations, not from a hand-written copy of the SQL.
 describe('migrations', () => {
