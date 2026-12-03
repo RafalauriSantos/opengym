@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearCookie, cookieName, parseCookie, setCookie } from './cookie.js';
+import { clearCookie, cookieName, parseCookie, setCookie } from './cookie';
 
 describe('cookie', () => {
   it('uses the __Host- name when secure and the plain one for local http', () => {

@@ -1,6 +1,6 @@
 import { and, eq, like, sql } from 'drizzle-orm';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
-import { documents } from './schema.js';
+import { documents } from './schema';
 
 export interface DocStore {
   get<T = unknown>(key: string): Promise<T | undefined>;

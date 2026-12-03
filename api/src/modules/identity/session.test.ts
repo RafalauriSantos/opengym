@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { makeSession, parseSession } from './session.js';
-import type { SessionStore } from './ports.js';
+import { makeSession, parseSession } from './session';
+import type { SessionStore } from './ports';
 
 const SECRET = 's'.repeat(32);
 const NOW = 1_700_000_000_000;

@@ -252,3 +252,20 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
   - Quando `Sec-Fetch-Site` e `Origin` faltam juntos (cliente que não é navegador), a requisição passa. É o mesmo comportamento do servidor antigo.
   - Sair de todos os aparelhos é só o incremento de `sv` (`bumpSessionVersion`). Quem chamar também precisa apagar pareamentos e vínculos de dispositivo, como o servidor antigo faz ao trocar a senha, e tratar `undefined` (usuário inexistente) como falha.
   - Decidido pelo dono (2026-12-03): desativar um usuário também incrementa `sv`, invalidando todas as sessões dele. Reativar não ressuscita sessões antigas; é preciso entrar de novo em cada aparelho. Isso difere do servidor antigo, que não incrementava `sv` ao desativar. A implementação entra junto com o recurso de desativar (ainda sem chamador).
+
+## ADR-020: Imports sem extensão em api/src, e o Next lendo a sessão
+
+- **Data**: 2026-12-03
+- **Status**: Aceito (PR 3 do item "Sessão, cookie e CSRF" da fase C)
+- **Contexto**: O Turbopack não resolve `./x.js` para `./x.ts`. A primeira solução foram dois apelidos de caminho no `next.config.ts`, mas eles trocam texto em todo o build, e `./schema.js` também existe dentro do `drizzle-orm`. Isso podia redirecionar o import errado e só quebrar em execução.
+- **Decisão**:
+  - `api/tsconfig.json` usa `module: ESNext` e `moduleResolution: Bundler`, e os imports relativos em `api/src` não levam `.js`. Os apelidos saíram.
+  - `turbopack.resolveAlias` aponta `drizzle-orm` para a cópia de `next/node_modules`, para o código de `api/src` e o driver do Neon usarem uma só. O cast `as never` em `_lib/identity.ts` fica, porque os tipos ainda vêm de duas pastas.
+  - `GET /api/me` devolve `{ user: { id, tenantId } }` (um subconjunto mínimo de `SessionUser` do `openapi.yaml`), 401 `{ error: "not signed in" }` e 500 `{ error: "server error" }`. Todas levam `Cache-Control: no-store` e `Vary: Cookie`, e a rota é `force-dynamic`.
+  - O erro de uma resposta 500 vai para o log só com nome e mensagem truncada, nunca o cookie, o segredo ou a URL do banco.
+  - O nome do cookie (`__Host-gymsid` ou `gymsid`) segue `NODE_ENV`: `next start` local usa o `__Host-`, e `next dev` usa o simples.
+- **Consequências**:
+  - O deploy precisa das variáveis `SESSION_SECRET` (mínimo 32 caracteres) e `DATABASE_URL` na Vercel. Sem elas, `/api/me` responde 500.
+  - Há um teste de integração no Next contra o banco Neon de teste (pulado sem `DATABASE_URL_TEST`): cria conta e usuário, espera 200, incrementa a versão da sessão, espera 401 e apaga os dados.
+  - Não está provado que só uma cópia do `drizzle-orm` entra no bundle. Só não achei referência à cópia de `api/node_modules` em `.next/server`.
+  - Um `.js` novo em `api/src` volta a quebrar o build do Next; o CI tem o job `next` que pega isso.

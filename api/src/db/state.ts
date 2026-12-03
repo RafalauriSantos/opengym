@@ -1,5 +1,5 @@
-import type { DocStore } from './docstore.js';
-import { dbKey, stateKey } from './keys.js';
+import type { DocStore } from './docstore';
+import { dbKey, stateKey } from './keys';
 
 // The whole database record and each user's state, read and written through the document store.
 // `fallback` is returned when nothing was saved yet, so callers never see undefined.
