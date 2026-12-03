@@ -1,4 +1,4 @@
-import { boolean, foreignKey, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, foreignKey, integer, jsonb, pgTable, primaryKey, text, timestamp, unique } from 'drizzle-orm/pg-core';
 
 // Document store: one row per record (for example "db", "state:<userId>"), the value as JSONB.
 // First step of the port: it keeps the document shape the JSON files had, so the code above
@@ -39,16 +39,21 @@ export const passkeyCredentials = pgTable('passkey_credentials', {
   lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
 }, t => [
   primaryKey({ columns: [t.tenantId, t.id] }),
+  unique().on(t.id), // sign-in finds the account by the credential (ADR-021)
   foreignKey({ columns: [t.tenantId, t.userId], foreignColumns: [users.tenantId, users.id] }),
 ]);
 
-// Short-lived login and registration challenges. tenant_id is the account the challenge is for.
+// Short-lived login and registration challenges. Global (ADR-021): at sign-in and sign-up there is
+// no account yet. tenant_id and user_id are set only when a signed-in person adds a passkey.
 export const authChallenges = pgTable('auth_challenges', {
-  tenantId: text('tenant_id').notNull(),
-  id: text('id').notNull(),
+  id: text('id').primaryKey(),
   challenge: text('challenge').notNull(),
+  kind: text('kind').notNull(), // which ceremony: one cannot finish another
+  tenantId: text('tenant_id'),
+  userId: text('user_id'),
+  displayName: text('display_name'),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-}, t => [primaryKey({ columns: [t.tenantId, t.id] })]);
+});
 
 export const auditLog = pgTable('audit_log', {
   tenantId: text('tenant_id').notNull().references(() => tenants.id),
