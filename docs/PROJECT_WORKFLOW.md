@@ -50,8 +50,14 @@ Windows) podem continuar vermelhas. Até serem resolvidas, registre no PR quais 
 
 ## Deploy
 
-A Vercel publica a produção a cada merge na `main`. Falta fazê-la esperar o CI da `main`
-(Deployment Checks) e escrever o guia de rollback.
+A Vercel constrói a produção a cada merge na `main`, mas só aponta o domínio para ela depois que os
+11 checks do CI passam no commit da `main` (Deployment Checks, em Settings > Build and Deployment).
+Se um check falhar, o site continua na versão anterior. Job renomeado ou novo: atualize a lista lá e
+na regra da `main`. Migrações não são aplicadas pelo deploy.
+
+**Voltar atrás:** na página do deploy anterior, use "Instant Rollback" (no plano Hobby, só o
+imediatamente anterior) e corrija com um PR. Depois do rollback a publicação automática fica parada
+até um "Promote". **Publicar com check vermelho:** botão "Force Promote", só em emergência.
 
 ## Migrações de banco (quando existirem)
 
