@@ -100,7 +100,7 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
 - **Contexto**: O dono quer que cada PR passe pelo CI e entre na `main` sem clique manual. Hoje não
   há deploy automático, então o risco do merge é baixo. Isso muda quando houver deploy.
 - **Decisão**: Na `main` vale uma regra (ruleset `main protection`) que exige: PR para entrar,
-  só squash, os checks `api`, `web`, `next`, `schema`, `secrets`, `audit (api)`, `audit (frontend)` e `audit (next)` verdes e a branch atualizada. Auto-merge está ligado no
+  só squash, os checks `api`, `web`, `next`, `schema`, `secrets`, `audit (api)`, `audit (frontend)`, `audit (next)`, `lint (api)`, `lint (frontend)` e `lint (next)` verdes e a branch atualizada. Auto-merge está ligado no
   repositório, e o PR é marcado com `gh pr merge --auto --squash`. Branches são apagadas depois do
   merge. Sem aprovação de review, porque o projeto tem um dono só.
 - **Consequências**:

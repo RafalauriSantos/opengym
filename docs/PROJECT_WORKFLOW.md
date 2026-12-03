@@ -32,7 +32,7 @@ Mostre a saída real. Se um passo falhar, corrija e rode o gate de novo. Não pu
 
 ## Gate remoto (GitHub Actions)
 
-`.github/workflows/ci.yml` roda em todo PR e em todo push para `main`. Jobs `api`, `web`, `next`, `schema`, `audit` e `secrets`; `api` e `web` repetem o
+`.github/workflows/ci.yml` roda em todo PR e em todo push para `main`. Jobs `api`, `web`, `next`, `schema`, `audit`, `lint` e `secrets`; `api` e `web` repetem o
 gate local. Um PR só é considerado pronto com todos verdes.
 
 Falhas que já existiam no upstream (17 na suíte JavaScript da API e 24 nos testes do front, no
@@ -40,7 +40,7 @@ Windows) podem continuar vermelhas. Até serem resolvidas, registre no PR quais 
 
 ## Merge
 
-- Merge automático por squash (ADR-008): o GitHub faz o merge quando os checks obrigatórios (`api`, `web`, `next`, `schema`, `secrets`, `audit (api)`, `audit (frontend)` e `audit (next)`) ficam verdes e a branch está atualizada com a `main`.
+- Merge automático por squash (ADR-008): o GitHub faz o merge quando os checks obrigatórios (`api`, `web`, `next`, `schema`, `secrets`, `audit (api)`, `audit (frontend)`, `audit (next)`, `lint (api)`, `lint (frontend)` e `lint (next)`) ficam verdes e a branch está atualizada com a `main`.
 - O título do PR vira a mensagem do commit de squash. Escreva o título em Conventional Commits.
 - Sem aprovação de review (projeto de um só dono). Quem abre o PR é o dono que pediu.
 - Não faça merge manual de PR com CI verde.

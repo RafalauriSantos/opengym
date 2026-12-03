@@ -174,7 +174,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dir: [api, frontend]
+        dir: [api, frontend, next]
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
