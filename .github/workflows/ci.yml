@@ -7,6 +7,7 @@
 #   schema  - fails when api/src/db/schema.ts has changes with no generated migration.
 #   audit   - npm audit (high and above, production dependencies) in api, frontend and next.
 #   secrets - gitleaks scan of the full git history.
+#   lint    - ESLint in api and frontend (next is not covered yet).
 #
 # Action versions are pinned to full commit SHAs, so a new release of an action cannot change
 # this workflow without a commit here.
@@ -165,6 +166,33 @@ jobs:
       - name: Audit ${{ matrix.dir }}
         run: npm audit --audit-level=high --omit=dev
         working-directory: ${{ matrix.dir }}
+
+  # next is not in the matrix: typescript-eslint does not support TypeScript 7 yet.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [api, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
 
   # gitleaks-action is not used: it needs a license key for organization repos. The release binary
   # is pinned by version and verified against its published SHA-256.
