@@ -263,7 +263,7 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
 - **Decisão**:
   - `api/tsconfig.json` usa `module: ESNext` e `moduleResolution: Bundler`, e os imports relativos em `api/src` não levam `.js`. Os apelidos saíram.
   - `turbopack.resolveAlias` aponta `drizzle-orm` para a cópia de `next/node_modules`, para o código de `api/src` e o driver do Neon usarem uma só. O cast `as never` em `_lib/identity.ts` fica, porque os tipos ainda vêm de duas pastas.
-  - `GET /api/me` devolve `{ user: { id, tenantId } }` (um subconjunto mínimo de `SessionUser` do `openapi.yaml`), 401 `{ error: "not signed in" }` e 500 `{ error: "server error" }`. Todas levam `Cache-Control: no-store` e `Vary: Cookie`, e a rota é `force-dynamic`.
+  - `GET /api/me` devolve `{ user: { id, tenantId, name } }` (um subconjunto mínimo de `SessionUser` do `openapi.yaml`), 401 `{ error: "not signed in" }` e 500 `{ error: "server error" }`. Todas levam `Cache-Control: no-store` e `Vary: Cookie`, e a rota é `force-dynamic`.
   - O erro de uma resposta 500 vai para o log só com nome e mensagem truncada, nunca o cookie, o segredo ou a URL do banco.
   - O nome do cookie (`__Host-gymsid` ou `gymsid`) segue `NODE_ENV`: `next start` local usa o `__Host-`, e `next dev` usa o simples.
 - **Consequências**:
@@ -292,6 +292,12 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
     depois de escolhido o endereço final, porque o passkey fica preso a ele.
   - `userVerification: required` (biometria ou PIN): o passkey é o único fator.
   - Sem contador de tentativas no banco: código e assinaturas não são adivinháveis.
+- **Login (rotas no Next)**:
+  - `POST /api/login/options` (`{}`) devolve `{ cid, options }`. `POST /api/login/verify` (`{ cid, credential }`) devolve `{ user: { id, tenantId, name } }` e o cookie de sessão. Erros: 400 `challenge-expired`, 404 `unknown-credential`, 403 `disabled`, 400 `origin-mismatch` (com `expected`) e 400 sem código.
+  - `POST /api/logout` (`{}`) sempre limpa o cookie. `POST /api/logout/all` (`{}`) exige sessão (401) e incrementa a versão da sessão.
+  - Todas passam pelo guard de CSRF e exigem `Content-Type: application/json`. A sessão dura `SESSION_DAYS` (padrão 90), `SameSite=Lax`.
+  - A chave pública é guardada em base64url dos bytes COSE; o cadastro tem de gravar igual.
+  - Ainda sem registro de auditoria. `SESSION_SAMESITE` e o cookie legado não foram portados.
 - **Consequências**:
   - Perder um passkey e removê-lo é manual até haver a tela (backlog).
   - A inundação das rotas `*/options` só é limitada pela limpeza de desafios vencidos; uma regra no
