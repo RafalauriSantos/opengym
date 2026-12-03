@@ -251,4 +251,4 @@ Formato: `ADR-NNN`. Não crie outra pasta de ADR.
   - Quem chamar `csrfOk` com `bearerAuthenticates` só deve passar `true` quando a sessão veio do Bearer e não há cookie junto.
   - Quando `Sec-Fetch-Site` e `Origin` faltam juntos (cliente que não é navegador), a requisição passa. É o mesmo comportamento do servidor antigo.
   - Sair de todos os aparelhos é só o incremento de `sv` (`bumpSessionVersion`). Quem chamar também precisa apagar pareamentos e vínculos de dispositivo, como o servidor antigo faz ao trocar a senha, e tratar `undefined` (usuário inexistente) como falha.
-  - Pendente para o dono: desativar um usuário não incrementa `sv`, então reativar faz sessões ainda não expiradas voltarem a valer. O servidor antigo se comporta assim. Se não for desejado, o desativar deve também incrementar `sv`.
+  - Decidido pelo dono (2026-12-03): desativar um usuário também incrementa `sv`, invalidando todas as sessões dele. Reativar não ressuscita sessões antigas; é preciso entrar de novo em cada aparelho. Isso difere do servidor antigo, que não incrementava `sv` ao desativar. A implementação entra junto com o recurso de desativar (ainda sem chamador).
