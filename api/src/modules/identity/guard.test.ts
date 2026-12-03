@@ -37,6 +37,11 @@ describe('readPasskeyRequest', () => {
     expect(await refusal(req('{}', { 'sec-fetch-site': '', origin: 'https://evil.test' }))).toEqual(mismatch);
   });
 
+  it('accepts our own Origin when Sec-Fetch-Site is missing', async () => {
+    expect(await readPasskeyRequest(req('{}', { 'sec-fetch-site': '', origin: ORIGIN }), ORIGIN))
+      .toEqual({ ok: true, body: {} });
+  });
+
   it('gives a Bearer header no shortcut', async () => {
     expect(await refusal(req('{}', { 'sec-fetch-site': 'cross-site', authorization: 'Bearer x' }))).toEqual(mismatch);
   });
